@@ -1,0 +1,59 @@
+schema_version: 1
+
+context:
+  name: asciidoctor-reducer
+  version: "1.1.2"
+  ruby_min: "3.3"
+
+package:
+  name: rb-asciidoctor-reducer
+  version: ${{ version }}
+
+source:
+  - url: https://rubygems.org/downloads/${{ name }}-${{ version }}.gem
+    sha256: 8d6d3a7c3a54916cc03c016447ee7413170fe7cf406c390efbae2f3d71fa1f34
+  - path: asciidoctor-reducer.bat
+
+build:
+  number: 0
+  noarch: generic
+  script:
+    - gem install -N -l -V --norc --ignore-dependencies -n $PREFIX/bin ${{ name }}-${{ version }}.gem
+    - gem unpack ${{ name }}-${{ version }}.gem
+    - cp -v asciidoctor-reducer.bat $PREFIX/bin/asciidoctor-reducer.bat
+
+requirements:
+  host:
+    - ruby ${{ ruby_min }}.*
+  run:
+    - ruby >=${{ ruby_min }}
+    - asciidoctor >=2.0,<3
+
+tests:
+  - package_contents:
+      files:
+        - bin/asciidoctor-reducer
+        - share/rubygems/specifications/${{ name }}-${{ version }}.gemspec
+        - bin/asciidoctor-reducer.bat
+  - script:
+      - asciidoctor-reducer -h
+    requirements:
+      run:
+        - ruby ${{ ruby_min }}.*
+  - script:
+      - asciidoctor-reducer -h
+    requirements:
+      run:
+        - ruby 4.0.*
+
+about:
+  homepage: https://rubygems.org/gems/asciidoctor-reducer
+  license: MIT
+  license_file: ${{ name }}-${{ version }}/LICENSE
+  summary: A tool to generate a single AsciiDoc document by expanding all the include directives reachable from the parent document.
+  documentation: http://www.rubydoc.info/gems/asciidoctor-reducer
+  repository: https://github.com/asciidoctor/asciidoctor-reducer
+
+extra:
+  recipe-maintainers:
+    - ajaypnair09
